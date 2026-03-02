@@ -1,0 +1,22 @@
+{
+  "name": "comic-hank-scripts",
+  "version": "0.1.0",
+  "description": "Rig scripts for the comic-making Hank",
+  "type": "module",
+  "scripts": {
+    "generate-panel": "bun run generate-panel.ts",
+    "generate-samples": "bun run generate-samples.ts",
+    "normalize": "bun run normalize-images.ts",
+    "resize": "bun run resize-images.ts",
+    "watermark": "bun run watermark-images.ts",
+    "assemble-pdf": "bun run assemble-pdf.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "sharp": "^0.33.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "trustedDependencies": [
+    "protobufjs"
+  ]
+}
