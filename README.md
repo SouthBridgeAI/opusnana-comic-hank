@@ -178,24 +178,65 @@ done
 
 ## Translating a Comic
 
-Once you have a comic, you can translate it by editing the prompts and regenerating. The art style and characters stay consistent (anchored by the cover reference) while the text changes:
+Once you have a comic, you can translate it by editing the prompts and regenerating. The art style and characters stay consistent (anchored by the cover reference) while the text changes. We've tested this with Korean — it works.
 
+**Step 1: Copy the rerun package**
 ```bash
-cd output/rerun/
-
-# Edit each prompt — change the dialogue to the target language
-# Keep all the art descriptions in English (Nano understands scene descriptions
-# better in English) but change Speech bubble and Caption text:
-#
-#   Speech bubble (Weewoo): "What happened here?"
-#   becomes:
-#   Speech bubble (Weewoo): "여기서 무슨 일이 있었어?"
-
-# Then regenerate
-./regenerate.sh
+cp -r output/rerun/ korean-version/
+cd korean-version/
 ```
 
-The character descriptions, scene compositions, and art style instructions should stay in English — only the dialogue and captions need translating. Nano Banana renders text in most languages.
+**Step 2: Translate the dialogue**
+
+In each prompt file, change ONLY the text inside `Caption:` and `Speech bubble:` lines:
+```
+# English:
+Speech bubble (Weewoo): "What happened here?"
+Caption: "She couldn't fix it. So she stayed."
+
+# Korean:
+Speech bubble (Weewoo): "여기서 무슨 일이 있었어?"
+Caption: "고칠 수 없었어요. 그래서 곁에 있었어요."
+```
+
+Keep all art descriptions, character descriptions, and scene instructions in English — Nano understands these better in English and they don't appear as visible text.
+
+**Step 3: Translate the cover title**
+
+The cover prompt has title text — change it too:
+```
+# English:
+Visible text at the top of the image: **"The Little Guardian"**
+Visible text below the title, smaller: **"A Weewoo Story"**
+
+# Korean:
+Visible text at the top of the image: **"작은 수호자"**
+Visible text below the title, smaller: **"위우 이야기"**
+```
+
+**Step 4: Watch for prompt leakage**
+
+This is the biggest gotcha in translation. Some scene descriptions are written as narrative prose that Nano renders as visible text. Look for lines like:
+
+```
+# BAD — Nano will render this as a caption:
+The corruption is still there. It hasn't been destroyed. But it's contained.
+
+# GOOD — Nano treats this as a drawing instruction:
+Draw the dark corrupted water visible behind the barrier, contained but present.
+```
+
+If a scene description reads like narration, rewrite it to start with "Draw..." or restructure as a visual instruction. Also check `CRITICAL:` lines — if they contain quoted English text, Nano may render it.
+
+**Step 5: Regenerate and review**
+```bash
+mkdir -p generation output/panels
+./regenerate.sh
+# Review panels, fix any with duplicate text or English leaks:
+./fix-panel.sh panel-07 panel-11
+```
+
+Translation cost: ~$1-2 for a full regeneration (one Gemini call per panel).
 
 ## Cost
 

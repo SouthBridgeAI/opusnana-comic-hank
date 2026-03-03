@@ -25,7 +25,7 @@
         {
           "type": "command",
           "command": {
-            "run": "cd scripts && bun install --frozen-lockfile 2>/dev/null || bun install",
+            "run": "cd scripts && bun run check-deps.ts --install",
             "workingDirectory": "project"
           }
         }
