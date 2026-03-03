@@ -91,11 +91,20 @@ const checks: Check[] = [
     name: "npm packages",
     check: () => {
       const nodeModules = join(resolve("."), "node_modules");
-      return (
-        existsSync(join(nodeModules, "@google/genai")) &&
-        existsSync(join(nodeModules, "sharp")) &&
-        existsSync(join(nodeModules, "pdf-lib"))
-      );
+      if (
+        !existsSync(join(nodeModules, "@google/genai")) ||
+        !existsSync(join(nodeModules, "sharp")) ||
+        !existsSync(join(nodeModules, "pdf-lib"))
+      ) {
+        return false;
+      }
+      // Verify sharp's native binary works (platform-specific)
+      try {
+        execSync("bun -e \"require('sharp')\"", { stdio: "pipe" });
+      } catch {
+        return false;
+      }
+      return true;
     },
     fix: () => {
       try {
