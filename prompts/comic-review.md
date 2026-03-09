@@ -4,7 +4,7 @@ Read the finished comic as if you've never seen it before. No spec, no context.
 
 ## What To Do
 
-Read every panel image in `workspace/approved/` in order (cover first, then panel-01 through panel-NN).
+Read every panel image in `workspace/approved/` in order (cover first, then panel-01 through panel-NN). If a `_proxy/` folder exists inside `approved/`, read from there instead — these are compressed versions safe for your API. The full-resolution originals are preserved for final output.
 
 Write `workspace/comic-review.md` with notes on EVERY strip:
 

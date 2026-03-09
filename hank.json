@@ -88,7 +88,7 @@
           "id": "generate-and-review",
           "name": "Generate Panels & Art Review",
           "model": "opus",
-          "continuationMode": "continue-previous",
+          "continuationMode": "fresh",
           "promptFile": "./prompts/generate-and-review.md",
           "rigSetup": [
             {
@@ -113,6 +113,15 @@
       "model": "opus",
       "continuationMode": "fresh",
       "promptFile": "./prompts/comic-review.md",
+      "rigSetup": [
+        {
+          "type": "command",
+          "command": {
+            "run": "cd scripts && bun run create-proxies.ts --input ../workspace/approved --max-width 2000",
+            "workingDirectory": "project"
+          }
+        }
+      ],
       "description": "Reads finished comic cold. Catches text problems, story gaps, visual issues."
     },
     {

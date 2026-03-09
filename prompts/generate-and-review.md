@@ -16,6 +16,14 @@ the next iteration.
 ### 1. Find the Latest Iteration
 Look in `workspace/generation/` for the highest-numbered iteration directory.
 
+### Image Size Note
+The full-resolution panel images may be too large to read directly. Check if a
+`_proxy/` folder exists inside the panels directory — if it does, **read images
+from `_proxy/` instead**. These are compressed versions at the same resolution
+that your API can handle. The full-resolution originals are preserved for the
+final output. When writing your review, refer to panels by their original names
+(e.g., "panel-01.png") even if you read from `_proxy/panel-01.jpg`.
+
 ### 2. Review Every Panel — READ EVERY IMAGE
 
 For each panel, **actually look at the image file** (don't skip any!) and evaluate:

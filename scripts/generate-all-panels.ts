@@ -26,8 +26,9 @@
 
 import { GoogleGenAI, type GenerateContentConfig } from "@google/genai";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "fs";
-import { join, resolve, extname, basename } from "path";
+import { join, resolve, extname, basename, dirname } from "path";
 import { parseArgs } from "util";
+import { execSync } from "child_process";
 
 function parseCliArgs() {
   const { values } = parseArgs({
@@ -327,6 +328,24 @@ async function main() {
   console.log(`  Success: ${successCount}/${promptFiles.length}`);
   console.log(`  Failed: ${failCount}/${promptFiles.length}`);
   console.log(`  Output: ${iterDir}`);
+
+  // Create proxy images for APIs with image size limits
+  const proxyMaxMb = process.env.IMAGE_PROXY_MAX_MB ?? "4";
+  if (proxyMaxMb.toLowerCase() !== "unlimited" && parseFloat(proxyMaxMb) > 0) {
+    console.log(`\nCreating proxy images (max ${proxyMaxMb}MB)...`);
+    try {
+      const scriptsDir = dirname(resolve(process.argv[1]));
+      execSync(
+        `bun run create-proxies.ts --input "${panelsDir}" --max-mb ${proxyMaxMb}`,
+        { cwd: scriptsDir, stdio: "inherit" },
+      );
+    } catch (err: any) {
+      console.warn(`Warning: Proxy creation failed: ${err.message?.slice(0, 200)}`);
+      // Non-fatal — agent can still try to read originals directly
+    }
+  } else {
+    console.log(`\nProxy creation: ${proxyMaxMb === "unlimited" ? "disabled (unlimited)" : "disabled (max-mb=0)"}`);
+  }
 
   if (failCount > 0) {
     process.exit(1);

@@ -21,8 +21,9 @@
 
 import { GoogleGenAI, type GenerateContentConfig } from "@google/genai";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "fs";
-import { join, resolve, basename, extname } from "path";
+import { join, resolve, basename, extname, dirname } from "path";
 import { parseArgs } from "util";
+import { execSync } from "child_process";
 
 const SAMPLE_POSES = [
   "standing facing the viewer with a friendly expression, full body visible, simple background",
@@ -225,7 +226,24 @@ async function main() {
     }
   }
 
-  console.log("\nDone! All samples generated.");
+  console.log("\nAll samples generated.");
+
+  // Create proxy images for APIs with image size limits
+  const proxyMaxMb = process.env.IMAGE_PROXY_MAX_MB ?? "4";
+  if (proxyMaxMb.toLowerCase() !== "unlimited" && parseFloat(proxyMaxMb) > 0) {
+    console.log(`\nCreating proxy images (max ${proxyMaxMb}MB)...`);
+    try {
+      const scriptsDir = dirname(resolve(process.argv[1]));
+      execSync(
+        `bun run create-proxies.ts --input "${config.outputDir}" --max-mb ${proxyMaxMb} --recursive`,
+        { cwd: scriptsDir, stdio: "inherit" },
+      );
+    } catch (err: any) {
+      console.warn(`Warning: Proxy creation failed: ${err.message?.slice(0, 200)}`);
+    }
+  }
+
+  console.log("\nDone!");
 }
 
 main().catch((err) => {
