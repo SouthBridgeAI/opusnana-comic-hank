@@ -236,22 +236,6 @@ mkdir -p generation output/panels
 ./fix-panel.sh panel-07 panel-11
 ```
 
-Translation cost: ~$1-2 for a full regeneration (one Gemini call per panel).
-
-## Cost
-
-A typical run costs $50-80 in API calls:
-
-| Stage | Cost | What |
-|-------|------|------|
-| Story development | $15-25 | Reading, candidates, spec, review |
-| Image generation | $25-40 | 3 iterations × 10-15 panels × Gemini |
-| Art review | $5-15 | Opus reviewing panels across iterations |
-| Post-processing | $1-2 | Normalize, resize, watermark, PDF |
-
-Fixing individual panels with `fix-panel.sh` costs ~$0.07 per panel (one Gemini call).
-Regenerating all panels costs ~$1-2 (one Gemini call per panel).
-
 ## Tips
 
 **For better stories:**
