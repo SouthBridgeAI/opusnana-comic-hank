@@ -1,2 +1,4 @@
 node_modules
 .DS_Store
+scripts/test-output/
+scripts/node_modules/

@@ -54,7 +54,7 @@ Every prompt should include:
 2. **Font instruction** (copy this exactly): "Rounded comic lettering, consistent across all panels. Speech bubbles are white with black text. Caption boxes are pale cream with slightly italicized text."
 3. Full character description (don't just say the name — describe what they look like)
 4. Scene description for each panel
-5. **The actual dialogue and captions** — written as `Speech bubble (Character): "text"` and `Caption: "text"`. The image generator renders these directly into the image. **When multiple characters are in a panel, always specify where the bubble tail points** — e.g., "Speech bubble pointing to Weewoo (the mouse on the left)". Misattributed bubbles are one of the most common generation errors.
+5. **The actual dialogue and captions** — written as `Speech bubble (Character): "text"` and `Caption: "text"`. The image generator renders these directly into the image.
 6. Mood and lighting
 
 Example:

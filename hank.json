@@ -1,14 +1,14 @@
 {
   "$schema": "https://unpkg.com/hankweave@latest/schemas/hank.schema.json",
   "meta": {
-    "name": "Comic Creator",
-    "version": "1.0.0",
-    "description": "Takes creative ideas and inspiration → produces a finished comic book PDF. Automated end-to-end: character design, story writing, image generation, post-processing."
+    "name": "Comic Creator v2",
+    "version": "0.7.0",
+    "description": "Takes ideas and inspiration → produces a finished mascot comic book PDF. Uses front-loaded generation with character references for visual consistency."
   },
   "requirements": {
     "env": ["GOOGLE_API_KEY"]
   },
-  "globalSystemPromptFile": "./prompts/system-final.md",
+  "globalSystemPromptFile": "./prompts/system.md",
   "hank": [
     {
       "id": "read-and-explore",
@@ -16,22 +16,22 @@
       "model": "opus",
       "continuationMode": "fresh",
       "promptFile": "./prompts/read-and-explore.md",
-      "description": "Opus reads ALL raw input deeply. Maintains a reading journal. Generates 3 character + 3 story candidates.",
+      "description": "Reads ALL raw input deeply. Maintains a reading journal. Searches web for inspiration. Generates 3 character + 3 story candidates.",
       "rigSetup": [
         {
           "type": "copy",
-          "copy": { "from": "./scripts", "to": "scripts" }
+          "copy": {
+            "from": "./scripts",
+            "to": "scripts"
+          }
         },
         {
           "type": "command",
           "command": {
-            "run": "cd scripts && bun run check-deps.ts --install",
+            "run": "cd scripts && bun install --frozen-lockfile 2>/dev/null || bun install",
             "workingDirectory": "project"
           }
         }
-      ],
-      "sentinels": [
-        { "sentinelConfig": "./sentinels/narrator.json" }
       ]
     },
     {
@@ -40,7 +40,7 @@
       "model": "haiku",
       "continuationMode": "fresh",
       "promptFile": "./prompts/story-diversity.md",
-      "description": "Reviews stories as a child and as an adult. Wild card suggestion."
+      "description": "Reviews stories as a child and as an adult. Challenges assumptions. Suggests a wild card."
     },
     {
       "id": "visualize-candidates",
@@ -65,10 +65,7 @@
       "model": "opus",
       "continuationMode": "fresh",
       "promptFile": "./prompts/select-merge-spec.md",
-      "description": "Picks best character+story, writes production spec with dialogue, writes generation prompts.",
-      "sentinels": [
-        { "sentinelConfig": "./sentinels/narrator.json" }
-      ]
+      "description": "Picks best character+story, writes production spec with dialogue, writes generation prompts. MUST use standardized character spec template with: age, head ratio, limb count, scale, consistency rule. MUST add RENDERING RULES header to every prompt. MUST strip parenthetical stage directions from speech bubble specs."
     },
     {
       "id": "story-review",
@@ -76,34 +73,47 @@
       "model": "opus",
       "continuationMode": "fresh",
       "promptFile": "./prompts/story-review.md",
-      "description": "Fresh-eyes story review. Cuts weak strips. Writes emotional blueprint. Updates prompts."
+      "description": "Fresh-eyes story review. Checks flow, emotional arc, complexity. Writes emotional blueprint. Updates prompts."
+    },
+    {
+      "id": "generate-panels",
+      "name": "Front-Loaded Panel Generation",
+      "model": "opus",
+      "continuationMode": "fresh",
+      "promptFile": "./prompts/generate-panels-frontloaded.md",
+      "rigSetup": [
+        {
+          "type": "command",
+          "command": {
+            "run": "mkdir -p workspace/character-references workspace/approved && cp read_only_data_source/character-references/*.png workspace/character-references/ 2>/dev/null || echo 'No character references in data source — will generate without'",
+            "workingDirectory": "project"
+          },
+          "allowFailure": true
+        },
+        {
+          "type": "command",
+          "command": {
+            "run": "cd scripts && REFS=$(ls ../workspace/character-references/*.png 2>/dev/null | tr '\\n' ',' | sed 's/,$//'); bun run generate-frontloaded-v2.ts --prompts-dir ../workspace/generation/prompts --output-dir ../workspace/generation --reference-images \"$REFS\" --size 2K --aspect-ratio 3:2",
+            "workingDirectory": "project"
+          },
+          "allowFailure": true
+        }
+      ],
+      "description": "Front-loads ALL context (character specs, storyboards, reference images) in one message, then generates each panel with short text-focused requests. Character reference images from workspace/character-references/ are injected into the first chat message."
     },
     {
       "type": "loop",
-      "id": "generation-loop",
-      "name": "Panel Generation & Art Review Loop",
+      "id": "review-reroll-loop",
+      "name": "Review & Re-Roll Loop",
       "terminateOn": { "type": "iterationLimit", "limit": 3 },
       "codons": [
         {
-          "id": "generate-and-review",
-          "name": "Generate Panels & Art Review",
+          "id": "review-and-reroll",
+          "name": "Review Panels & Re-Roll Failures",
           "model": "opus",
-          "continuationMode": "fresh",
-          "promptFile": "./prompts/generate-and-review.md",
-          "rigSetup": [
-            {
-              "type": "command",
-              "command": {
-                "run": "cd scripts && bun run generate-all-panels.ts --prompts-dir ../workspace/generation/prompts --output-dir ../workspace/generation --size 2K --aspect-ratio 3:2 --use-cover-as-ref",
-                "workingDirectory": "project"
-              },
-              "allowFailure": true
-            }
-          ],
-          "description": "Rig generates panels via multi-turn chat. Opus reviews against spec and emotional blueprint.",
-          "sentinels": [
-            { "sentinelConfig": "./sentinels/narrator.json" }
-          ]
+          "continuationMode": "continue-previous",
+          "promptFile": "./prompts/review-and-reroll.md",
+          "description": "Reviews each panel for: text correctness (prompt leaks, garbled text, duplicates), character consistency, story accuracy. Distinguishes STOCHASTIC issues (re-roll) from SYSTEMATIC issues (fix prompt). Re-rolls failed panels using generate-panel-with-history.ts with cover + adjacent panel as context. Stops when all panels pass."
         }
       ]
     },
@@ -113,16 +123,7 @@
       "model": "opus",
       "continuationMode": "fresh",
       "promptFile": "./prompts/comic-review.md",
-      "rigSetup": [
-        {
-          "type": "command",
-          "command": {
-            "run": "cd scripts && bun run create-proxies.ts --input ../workspace/approved --max-width 2000",
-            "workingDirectory": "project"
-          }
-        }
-      ],
-      "description": "Reads finished comic cold. Catches text problems, story gaps, visual issues."
+      "description": "Reads the finished comic cold. Notes every issue."
     },
     {
       "id": "post-processing",
@@ -134,13 +135,17 @@
         {
           "type": "command",
           "command": {
-            "run": "mkdir -p workspace/post-processed output/panels output/rerun && cd scripts && bun run post-process-pipeline.ts --input ../workspace/approved --output ../workspace/post-processed --scripts-dir . --logo ../read_only_data_source/assets/logo.png 2>&1 || echo 'Pipeline completed'",
+            "run": "mkdir -p workspace/post-processed/normalized workspace/post-processed/bordered workspace/post-processed/resized workspace/post-processed/watermarked workspace/post-processed/final workspace/approved output/panels",
             "workingDirectory": "project"
           }
         }
       ],
-      "description": "Rig runs full post-processing pipeline. Agent verifies, assembles PDF, creates rerun package.",
-      "outputFiles": [{ "copy": ["output/**/*"] }]
+      "description": "Normalizes, borders, resizes, watermarks, assembles PDF.",
+      "outputFiles": [
+        {
+          "copy": ["output/**/*"]
+        }
+      ]
     }
   ]
 }

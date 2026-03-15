@@ -16,24 +16,14 @@ the next iteration.
 ### 1. Find the Latest Iteration
 Look in `workspace/generation/` for the highest-numbered iteration directory.
 
-### Image Size Note
-The full-resolution panel images may be too large to read directly. Check if a
-`_proxy/` folder exists inside the panels directory — if it does, **read images
-from `_proxy/` instead**. These are compressed versions at the same resolution
-that your API can handle. The full-resolution originals are preserved for the
-final output. When writing your review, refer to panels by their original names
-(e.g., "panel-01.png") even if you read from `_proxy/panel-01.jpg`.
-
 ### 2. Review Every Panel — READ EVERY IMAGE
 
 For each panel, **actually look at the image file** (don't skip any!) and evaluate:
 
 **HARD FAIL criteria (any of these = NEEDS_WORK):**
 - Character floating in air or in an impossible position
-- Speech bubble pointing to wrong character, nobody, or ambiguously between
-  two characters. Check EVERY bubble tail — it must clearly point to the speaker.
-- Same text appearing twice in the panel — this is ALWAYS a fail, never an
-  "echo" or "emphasis." If the same words appear twice, it's a generation error.
+- Speech bubble pointing to wrong character or nobody
+- Same text appearing twice in the panel
 - Text that is garbled or unreadable
 - Wrong character in the scene (human in non-human world, wrong species)
 - Panels appear to be in wrong order (story reads out of sequence)
@@ -47,10 +37,6 @@ For each panel, **actually look at the image file** (don't skip any!) and evalua
 
 **QUALITY checks (flag but may still PASS):**
 - Character proportions inconsistent with other panels
-- Character looks like a different AGE or SPECIES than in other panels — if the
-  main character is a cub in strip 1 but looks adult in strip 10, that's a problem
-  even if the "same character" is technically there. Compare against the cover.
-- Art style shifts noticeably (more realistic, different linework, different palette)
 - Color palette shifts (too warm, too cool, too dark, too bright)
 - Emotional expression doesn't match the emotional blueprint
 - Supporting character design differs from previous appearances
