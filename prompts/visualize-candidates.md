@@ -4,7 +4,7 @@ Sample images have been generated for each character candidate by the rig setup.
 
 ## What To Do
 
-1. **Look at EVERY sample image** in `workspace/candidates/characters/samples/`. If a `_proxy/` subfolder exists inside each option's directory, read from there instead (these are compressed versions safe for your API). Read each image file.
+1. **Look at EVERY sample image** in `workspace/candidates/characters/samples/`. Read each image file.
 
 2. **Also look at the original inspiration images** in `read_only_data_source/inspiration/` — compare the generated samples against the style references the user provided. Are they in the right aesthetic neighborhood?
 
